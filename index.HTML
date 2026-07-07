@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Móvil | Sistema de Reporte</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette Green Móvil - VALORES MODO CLARO */
+            --primary: #005f54;
+            --primary-light: #00897b;
+            --accent: #85c441;
+            --accent-dark: #689f38;
+            --accent-soft: rgba(133, 196, 65, 0.12);
+            --accent-glow: rgba(133, 196, 65, 0.25);
+            /* UI Colors Light */
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --glass: rgba(255, 255, 255, 0.8);
+            --border: rgba(226, 232, 240, 0.7);
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.12);
+            /* Utils */
+            --radius-2xl: 32px;
+            --radius-xl: 20px;
+            --radius-md: 12px;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* VALORES MODO OSCURO */
+        [data-theme="dark"] {
+            --primary: #00897b;
+            --primary-light: #4db6ac;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --glass: rgba(30, 41, 59, 0.8);
+            --border: rgba(51, 65, 85, 0.5);
+            --text: #f1f5f9;
+            --text-muted: #94a338;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.2);
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.4s ease;
+            line-height: 1.6;
+        }
+        .container { max-width: 1140px; margin: 0 auto; padding: 0 1.5rem; width: 100%; }
+
+        header {
+            padding: 1.25rem 0;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+            backdrop-filter: blur(12px); background: var(--glass);
+            border-bottom: 1px solid var(--border); transition: var(--transition);
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; text-decoration: none; transition: var(--transition); }
+        .brand:hover { transform: translateY(-1px); }
+        .brand-logo { width: 42px; height: 42px; background: var(--primary); border-radius: 12px; display: grid; place-items: center; color: white; box-shadow: 0 4px 12px rgba(0, 137, 123, 0.25); }
+        .brand h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.8px; background: linear-gradient(110deg, var(--primary) 30%, var(--accent) 45%, var(--primary-light) 50%, var(--accent) 55%, var(--primary) 70%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shineAnimation 3s linear infinite; }
+
+        .theme-toggle { width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); display: grid; place-items: center; cursor: pointer; transition: var(--transition); color: var(--text-muted); box-shadow: var(--shadow-sm); }
+        .theme-toggle:hover { color: var(--primary); border-color: var(--primary); transform: translateY(-2px); }
+        .theme-toggle .sun-icon { display: block; } .theme-toggle .moon-icon { display: none; }
+        [data-theme="dark"] .theme-toggle .sun-icon { display: none; } [data-theme="dark"] .theme-toggle .moon-icon { display: block; }
+
+        .view { display: none; padding: 3rem 0 5rem; opacity: 0; }
+        .view.active { display: block; animation: viewEnter 0.6s ease forwards; }
+        @keyframes viewEnter { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .hero { text-align: center; margin-bottom: 4.5rem; max-width: 750px; margin-left: auto; margin-right: auto; }
+        .greeting-label { display: inline-block; padding: 6px 16px; background: var(--accent-soft); color: var(--accent-dark); border-radius: 50px; font-size: 0.8rem; font-weight: 800; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 1px; }
+        [data-theme="dark"] .greeting-label { color: var(--accent); }
+        .hero h2 { font-size: 3.5rem; font-weight: 800; letter-spacing: -1.5px; margin-bottom: 1.25rem; color: var(--text); line-height: 1.1; }
+        .hero p { color: var(--text-muted); font-size: 1.2rem; margin-bottom: 2.5rem; }
+
+        .shine-text { background: linear-gradient(110deg, var(--primary) 20%, var(--accent) 40%, var(--primary-light) 50%, var(--accent) 60%, var(--primary) 80%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shineAnimation 3s linear infinite; display: inline-block; }
+        @keyframes shineAnimation { to { background-position: 200% center; } }
+
+        .search-container { width: 100%; position: relative; z-index: 1; }
+        .search-bar { position: relative; width: 100%; }
+        .search-bar input { width: 100%; padding: 1.3rem 1.5rem 1.3rem 4rem; border-radius: 22px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-size: 1.1rem; box-shadow: var(--shadow-lg); transition: var(--transition); }
+        .search-bar input:focus { border-color: var(--primary); box-shadow: 0 15px 35px rgba(0, 137, 123, 0.2); transform: translateY(-2px); }
+        .search-icon { position: absolute; left: 1.6rem; top: 50%; transform: translateY(-50%); color: var(--primary-light); pointer-events: none; opacity: 0.8; }
+        .search-results { position: absolute; top: calc(100% + 12px); left: 0; right: 0; background: var(--surface); border-radius: 24px; border: 1px solid var(--border); box-shadow: var(--shadow-lg); max-height: 420px; overflow-y: auto; display: none; padding: 0.8rem; z-index: 1100; pointer-events: none; }
+        .search-results.active { display: block; animation: slideInResults 0.3s ease; pointer-events: auto; }
+        .result-item { padding: 1rem; border-radius: 16px; display: flex; align-items: center; gap: 1.2rem; cursor: pointer; transition: var(--transition); color: inherit; }
+        .result-item:hover { background: #2d3748; transform: translateX(5px); }
+        [data-theme="light"] .result-item:hover { background: #f1f5f9; }
+
+        .dashboard-grid { display: grid; gap: 1.5rem; max-width: 550px; margin: 0 auto; }
+        .action-card { background: var(--surface); border: 1px solid var(--border); padding: 2.5rem 2rem; border-radius: 32px; text-align: center; cursor: pointer; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; z-index: 1; }
+        .action-card::before { content: ''; position: absolute; top: -100%; left: -100%; width: 50%; height: 300%; background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(133, 196, 65, 0.2) 50%, rgba(255, 255, 255, 0) 100%); transform: rotate(45deg); opacity: 0; transition: none; pointer-events: none; z-index: -1; }
+        .action-card:hover { transform: translateY(-12px) scale(1.03); border-color: var(--accent); box-shadow: 0 25px 50px -15px var(--accent-glow), inset 0 0 12px var(--accent-soft); background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 100%); }
+        .action-card:hover::before { left: 150%; top: -100%; opacity: 1; transition: all 0.7s ease; }
+        .card-icon { width: 80px; height: 80px; border-radius: 24px; background: var(--accent-soft); margin-bottom: 1.5rem; display: grid; place-items: center; color: var(--accent-dark); transition: var(--transition); z-index: 2; }
+        [data-theme="dark"] .card-icon { color: var(--accent); }
+        .action-card:hover .card-icon { background: var(--primary); color: white; transform: scale(1.1) rotate(-3deg); box-shadow: 0 8px 15px rgba(0, 137, 123, 0.3); }
+
+        .glass-panel { background: var(--glass); backdrop-filter: blur(25px); padding: 3.5rem; border-radius: 36px; border: 1px solid var(--border); box-shadow: var(--shadow-lg); max-width: 1050px; margin: 0 auto; }
+        .back-btn { display: inline-flex; align-items: center; gap: 10px; color: var(--primary-light); font-weight: 800; text-decoration: none; margin-bottom: 2.5rem; cursor: pointer; font-size: 0.9rem; padding: 10px 20px; border-radius: 14px; background: var(--accent-soft); transition: var(--transition); }
+        .back-btn:hover { background: var(--primary); color: white; transform: translateX(-6px); }
+
+        .split-view-container { display: grid; grid-template-columns: 280px 1fr; gap: 2rem; margin-top: 1rem; align-items: start; }
+        @media (max-width: 900px) { .split-view-container { grid-template-columns: 1fr; } }
+        .sidebar-nav { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 1.5rem; box-shadow: var(--shadow-sm); position: relative; align-self: start; z-index: 10; }
+        .sidebar-link { padding: 12px 16px; border-radius: 12px; margin-bottom: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); transition: var(--transition); display: flex; align-items: center; gap: 10px; }
+        .sidebar-nav h4 { font-size: 1.1rem; font-weight: 800; color: var(--primary); margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--accent-soft); letter-spacing: -0.5px; }
+        .sidebar-menu { list-style: none; }
+        .sidebar-link:hover { background: var(--bg); color: var(--primary); transform: translateX(5px); }
+        .sidebar-link.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(0, 137, 123, 0.4); }
+
+        .interactive-banner { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); padding: 2rem; border-radius: 24px; color: white; margin-bottom: 2rem; text-align: center; box-shadow: var(--shadow); animation: fadeInDetail 0.4s ease; }
+        .interactive-banner h3 { font-size: 1.3rem; font-weight: 800; }
+        .question-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 1.8rem; margin-bottom: 1.25rem; box-shadow: var(--shadow-sm); animation: fadeInDetail 0.5s ease forwards; }
+        .question-card h5 { color: var(--primary); font-weight: 800; margin-bottom: 1.25rem; font-size: 1rem; }
+        .multiselect-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+        .option-pill { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: 14px; cursor: pointer; transition: var(--transition); font-size: 0.88rem; font-weight: 700; color: var(--text-muted); background: var(--surface); user-select: none; position: relative; }
+        .option-pill:hover { border-color: var(--primary); background: var(--bg); }
+        .option-pill.selected { border-color: var(--primary); background: var(--accent-soft); color: var(--primary); box-shadow: 0 4px 12px var(--accent-glow); }
+        .option-pill.selected::after { content: '✓'; position: absolute; right: 12px; font-weight: 800; }
+        .info-alert { display: flex; align-items: flex-start; gap: 12px; padding: 1.2rem; background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 14px; margin-top: 1rem; font-size: 0.88rem; color: #92400e; font-weight: 600; }
+        [data-theme="dark"] .info-alert { background: #2d2a1c; color: #fbbf24; }
+        .result-summary-card { background: var(--surface); border: 2px solid var(--primary); border-radius: 28px; padding: 2.2rem; margin-top: 2rem; box-shadow: var(--shadow-lg); animation: slideUp 0.5s ease; }
+        @keyframes slideUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+        .result-summary-card h4 { color: var(--primary); font-weight: 800; font-size: 1.4rem; margin-bottom: 1.5rem; text-align: center; }
+        .doc-item-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; font-weight: 600; color: var(--text); }
+        .time-banner { margin-top: 1.5rem; padding: 1rem 1.5rem; background: var(--accent-soft); color: var(--primary); border-radius: 16px; display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 0.95rem; }
+        @keyframes fadeInDetail { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+
+        .proc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .proc-card { background: var(--surface); padding: 2.2rem 1.8rem; border-radius: 30px; border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.2rem; text-decoration: none; color: inherit; transition: all 0.5s ease; position: relative; overflow: hidden; z-index: 1; }
+        .proc-card:hover { transform: translateY(-10px) scale(1.02); border-color: var(--primary-light); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08); }
+        .proc-card h4 { font-weight: 800; font-size: 1.1rem; color: var(--text); margin-top: 0.5rem; }
+        .proc-card p { font-size: 0.88rem; color: var(--text-muted); }
+        .proc-card-icon { width: 64px; height: 64px; border-radius: 18px; background: var(--accent-soft); color: var(--primary); display: grid; place-items: center; font-size: 1.6rem; transition: all 0.4s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        .proc-card:hover .proc-card-icon { background: var(--primary); color: white; transform: rotate(-8deg) scale(1.15); box-shadow: 0 10px 20px rgba(0, 137, 123, 0.2); }
+
+        .btn-primary { width: 100%; padding: 1.2rem; border-radius: 18px; border: none; background: var(--primary); color: white; font-weight: 800; font-size: 1.1rem; cursor: pointer; transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 10px 20px rgba(0, 137, 123, 0.4); }
+        .btn-primary:hover { background: var(--primary-light); transform: translateY(-4px) scale(1.02); box-shadow: 0 15px 30px rgba(0, 137, 123, 0.5); }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-primary:disabled { background: #4a5568; opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .nps-row { display: flex; justify-content: space-between; gap: 8px; margin: 2.5rem 0; overflow-x: auto; padding: 10px 5px 20px; }
+        .nps-btn { min-width: 55px; height: 55px; border-radius: 16px; border: 2px solid var(--border); background: var(--surface); display: grid; place-items: center; font-weight: 800; cursor: pointer; transition: var(--transition); color: var(--text-muted); box-shadow: var(--shadow-sm); font-size: 1.1rem; border-bottom: 4px solid var(--primary-light); }
+        .nps-btn:hover { transform: translateY(-5px) scale(1.1); color: white; background: var(--primary); border-color: var(--primary); }
+        .nps-btn.active { transform: scale(1.15); box-shadow: 0 10px 25px rgba(0,0,0,0.5); color: white; background: var(--primary); border-color: var(--primary); }
+
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+        .member-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 1.8rem; text-align: center; cursor: pointer; transition: var(--transition); display: flex; flex-direction: column; align-items: center; }
+        .member-card:hover { transform: translateY(-8px); border-color: var(--accent); box-shadow: var(--shadow); }
+        .member-card.active { border-color: var(--primary); background: var(--primary); color: white; }
+        .member-avatar { width: 85px; height: 85px; background: #334155; border-radius: 50%; margin-bottom: 1.25rem; display: grid; place-items: center; color: white; font-weight: 800; font-size: 1.4rem; overflow: hidden; }
+        .member-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .validator-container { max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
+        .input-wrapper { position: relative; width: 100%; }
+        .input-icon { position: absolute; left: 1.25rem; top: 50%; transform: translateY(-50%); color: var(--primary-light); opacity: 0.7; pointer-events: none; }
+        .input-premium { width: 100%; padding: 1.25rem 1.25rem 1.25rem 3.5rem; border-radius: 18px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 1.05rem; font-weight: 600; transition: var(--transition); }
+        .input-premium:focus { border-color: var(--primary); }
+        .input-premium.valid { border-color: var(--accent); background: rgba(133, 196, 65, 0.05); }
+        .input-premium.invalid { border-color: #ef4444; background: rgba(239, 68, 68, 0.05); }
+        .validation-indicator { position: absolute; right: 1.25rem; top: 50%; transform: translateY(-50%); display: none; align-items: center; justify-content: center; }
+        .validator-label { display: block; font-size: 0.95rem; font-weight: 800; margin-bottom: 0.75rem; color: var(--text); padding-left: 0.5rem; }
+
+        .toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(150px); background: var(--primary); color: white; padding: 1.2rem 2.5rem; border-radius: 50px; font-weight: 800; box-shadow: var(--shadow-lg); z-index: 2000; transition: transform 0.5s ease; }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .spinner { width: 24px; height: 24px; border: 3px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .whatsapp-btn { position: fixed; bottom: 25px; right: 25px; width: 65px; height: 65px; background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); color: white; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 10px 25px rgba(37, 211, 102, 0.4); z-index: 2000; text-decoration: none; transition: all 0.4s ease; animation: whatsappPulse 2s infinite; }
+        .whatsapp-btn:hover { transform: scale(1.15) rotate(10deg); box-shadow: 0 15px 35px rgba(37, 211, 102, 0.5); animation: none; }
+        @keyframes whatsappPulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        
+        @media (max-width: 900px) { .hero h2 { font-size: 2.5rem; } .dashboard-grid { grid-template-columns: 1fr; } .gallery-grid { grid-template-columns: repeat(2, 1fr); } .whatsapp-btn { width: 55px; height: 55px; bottom: 20px; right: 20px; } }
+    </style>
+</head>
+<body data-theme="light">
+    <header class="container">
+        <a class="brand" href="https://greenmovil.com.co/" target="_blank">
+            <div class="brand-logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            </div>
+            <h1>Green Móvil</h1>
+        </a>
+        <button class="theme-toggle" id="themeBtn" onclick="const b=document.body; const t=b.getAttribute('data-theme')==='dark'?'light':'dark'; b.setAttribute('data-theme', t);">
+            <svg class="sun-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            <svg class="moon-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+    </header>
+
+    <main class="container">
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+            <div class="hero">
+                <div class="greeting-label" id="greeting-label">¡Hola! Cargando...</div>
+                <h2 id="greeting-main">Bienvenido al Portal</h2>
+                <p>Gestiona tus solicitudes y conecta con nuestro equipo de forma ágil y transparente.</p>
+                <div class="search-container">
+                    <div class="search-bar">
+                        <svg class="search-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="mainSearch" placeholder="¿Cómo podemos ayudarte hoy?" onkeyup="handleSearch(event)">
+                    </div>
+                    <div id="searchResults" class="search-results"></div>
+                </div>
+
+                <div class="dashboard-grid" style="grid-template-columns: repeat(2, 1fr); margin-top: 1rem; max-width: 500px;">
+                    <!-- AQUI CAMBIAMOS navigate() POR cambiarVista() -->
+                    <div class="action-card" onclick="cambiarVista('nps')" style="padding: 0.6rem 1rem; border-radius: 18px;">
+                        <h3 style="font-size: 0.95rem; font-weight: 700;">Califica nuestro servicio</h3>
+                    </div>
+                    <div class="action-card" onclick="cambiarVista('procedures')" style="padding: 0.6rem 1rem; border-radius: 18px;">
+                        <h3>Trámites</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: PROCEDURES -->
+        <section id="view-procedures" class="view">
+            <div class="glass-panel">
+                <div id="procedures-menu-container">
+                    <!-- AQUI CAMBIAMOS navigate() POR cambiarVista() -->
+                    <a class="back-btn" onclick="cambiarVista('dashboard')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> VOLVER AL PANEL
+                    </a>
+                    <h2 class="gradient-title">Centro de Autogestión</h2>
+                    <div class="proc-grid">
+                        <div class="proc-card" onclick="showSubProcedure('solicitudes')">
+                            <div class="proc-card-icon">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            </div>
+                            <h4 style="margin: 0;">Solicitudes y Formatos de Procesos</h4>
+                        </div>
+                        <div class="proc-card" onclick="showSubProcedure('videos')">
+                            <div class="proc-card-icon">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="20" height="15" x="2" y="3" rx="2" ry="2"/><path d="m10 8 5 3-5 3V8Z"/><path d="M7 21h10"/><path d="M12 18v3"/></svg>
+                            </div>
+                            <h4 style="margin: 0;">Videos Tutoriales</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="procedures-videos-container" style="display: none;">
+                    <a class="back-btn" onclick="backToProceduresMenu()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> VOLVER A TRÁMITES
+                    </a>
+                    <h2 class="gradient-title">Videos Tutoriales</h2>
+                    <div class="proc-grid" id="proceduresGrid"></div>
+                </div>
+
+                <div id="procedures-solicitudes-container" style="display: none;">
+                    <a class="back-btn" onclick="backToProceduresMenu()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> ATRÁS
+                    </a>
+                    <h2 class="gradient-title">Solicitudes y Formatos</h2>
+                    <div class="split-view-container">
+                        <aside class="sidebar-nav">
+                            <h4>Solicitudes</h4>
+                            <ul class="sidebar-menu" id="solicitudesSidebar"></ul>
+                        </aside>
+                        <article id="solicitudDetalle" style="min-height: 400px;"></article>
+                    </div>
+                </div>
+
+                <div id="procedures-colsubsidio-container" style="display: none;">
+                    <a class="back-btn" onclick="showSubProcedure('solicitudes')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> VOLVER A SOLICITUDES
+                    </a>
+                    <h2 class="gradient-title">Colsubsidio</h2>
+                    <div class="proc-grid" id="colsubsidioGrid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: NPS -->
+        <section id="view-nps" class="view">
+            <div class="glass-panel">
+                <!-- AQUI CAMBIAMOS navigate() POR cambiarVista() -->
+                <a class="back-btn" onclick="cambiarVista('dashboard')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> VOLVER AL PANEL
+                </a>
+                <div id="nps-content">
+                    <h2 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 1.5rem">Tu opinión nos ayuda a crecer</h2>
+                    
+                    <div id="nps-form-container">
+                        <div id="nps-step-0" class="validator-container">
+                            <div class="input-group">
+                                <label class="validator-label">Ingresa tu número de cédula:</label>
+                                <div class="input-wrapper">
+                                    <div class="input-icon">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                    </div>
+                                    <input type="number" id="nps-id-main" class="input-premium" placeholder="Cédula" oninput="checkNpsCedula()">
+                                </div>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label class="validator-label">Confirma tu número de cédula:</label>
+                                <div class="input-wrapper">
+                                    <div class="input-icon">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                    </div>
+                                    <input type="number" id="nps-id-confirm" class="input-premium" placeholder="Confirmar cédula" oninput="checkNpsCedula()">
+                                    <div class="validation-indicator" id="val-check">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#85c441" stroke-width="4"><polyline points="20 6 9 17 4 12"/></svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button class="btn-primary" id="nps-btn-0" onclick="npsGoToStep1()" disabled>
+                                <span>VALIDAR Y CONTINUAR</span>
+                            </button>
+                        </div>
+
+                        <div id="nps-step-1" style="display: none;">
+                            <div class="input-group"><label class="label">¿Quién te brindó la atención?</label><div class="gallery-grid" id="nps-gallery"></div></div>
+                        </div>
+
+                        <div id="nps-step-2" style="display: none;">
+                            <div class="input-group" style="margin-top: 3.5rem;">
+                                <label class="label">Selecciona el tipo de solicitud gestionada:</label>
+                                <div class="multiselect-grid" id="nps-request-grid"></div>
+                            </div>
+                        </div>
+
+                        <div id="nps-step-3" style="display: none;">
+                            <div class="input-group" style="margin-top: 3.5rem;"> 
+                                <label class="label">En una escala del 1 al 10 donde 1 es nada satisfecho y 10 muy satisfecho ¿Cómo calificaria su experiencia?</label>
+                                <div class="nps-row" id="nps-scale"></div>
+                            </div>
+                        </div>
+
+                        <div id="nps-step-4" style="display: none;">
+                            <div class="input-group">
+                                <label class="label" id="nps-dynamic-label">Cuéntanos más:</label>
+                                <textarea class="form-control" id="nps-feedback" rows="4" placeholder="Escribe aquí tus comentarios o sugerencias..." style="width:100%; padding:1rem; border-radius:12px; border:2px solid var(--border); font-family:inherit;"></textarea>
+                            </div>
+                            <button class="btn-primary" id="nps-submit" onclick="submitNpsFinal()" style="margin-top: 1rem;">
+                                <span>ENVIAR REPORTE</span>
+                                <div class="spinner" id="nps-loader" style="display: none;"></div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="nps-success-view" style="display: none;" class="success-content" style="text-align: center;">
+                        <div class="success-circle" style="color: var(--accent); margin-bottom: 1rem;"><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><polyline points="20 6 9 17 4 12"/></svg></div>
+                        <h2 style="font-size: 2rem; margin-bottom: 1rem;">¡Muchas gracias!</h2>
+                        <button class="btn-primary" style="max-width: 250px; margin: 0 auto;" onclick="resetNps()">CALIFICAR OTRA VEZ</button>
+                        <button class="btn-primary" style="max-width: 250px; margin: 1rem auto 0; background: var(--bg); color: var(--primary); border: 1.5px solid var(--primary); box-shadow: none;" onclick="cambiarVista('dashboard')">VOLVER AL INICIO</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- BOTÓN WHATSAPP -->
+    <a href="https://wa.me/573244763566" class="whatsapp-btn" target="_blank" rel="noopener noreferrer">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.72.94 3.659 1.437 5.63 1.438h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </a>
+
+    <div id="toast" class="toast">¡Operación exitosa!</div>
+
+    <script>
+        // --- CONSTANTES Y CONFIGURACIÓN ---
+        const members = [
+            { name: "Sebastian Velandia", initial: "SDV", photo: "https://drive.google.com/thumbnail?id=1id9XIjlezCuUI-BH_6XBRkj2bnzJm8FY&sz=w1000", icon: "" },
+            { name: "Juliana Cardenas", initial: "LJC", photo: "https://drive.google.com/thumbnail?id=1_8r7WkoxZa88eik8V9R7cSOXvFKEQnpO&sz=w1000", icon: "" },
+            { name: "Leidy Castillo", initial: "LYC", photo: "https://drive.google.com/thumbnail?id=159BQs6WJQeqZpfM2uAuhwv1Ot4ZBGGHU&sz=w1000", icon: "" },
+            { name: "Julian Solis", initial: "VJS", photo: "https://drive.google.com/thumbnail?id=1qNSxxbBvnCmQ-wfjSdlhQuPumsq5n2QI&sz=w1000", icon: "" },
+            { name: "Ruben Quevedo", initial: "RDQ", photo: "https://drive.google.com/thumbnail?id=1PsUiCaLcx34hK2P1qF8fV0FWrJes79Zo&sz=w1000", icon: "" },
+            { name: "Christian Vargas", initial: "CFV", photo: "https://drive.google.com/thumbnail?id=1_KGvN32WLid1ooDMpu_apHJ54b-55lr8&sz=w1000", icon: "" },
+            { name: "Viviana Arias", initial: "VAL", photo: "https://drive.google.com/thumbnail?id=1mPtJTUyrOg9g7iS4u7F3m3lMhXcOurHm&sz=w1000", icon: "" }
+        ];
+
+        const procedures = [
+            { title: "Portal Green", desc: "Ingreso Directo al Portal.", icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>', link: "http://gestionhumana.greenmovil.com.co:8085/" },
+            { title: "Restablecer Contraseña", desc: "Guía de recuperación", icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>', link: "https://drive.google.com/file/d/1xvxKmXiIBUi8cvgOa14GhhD0eUwtkdN3/view?usp=sharing" }
+        ];
+
+        const colsubsidioLinks = [];
+        const solicitudesDB = [
+            { id: "eps", title: "Afiliaciones EPS", icon: "", isInteractive: true, responseTime: "10 días hábiles" },
+            { id: "caja", title: "Afiliaciones Caja", icon: "", isInteractive: true, responseTime: "15 días" },
+            { id: "vacaciones", title: "Vacaciones", icon: "", isInteractive: true }
+        ];
+
+        const npsRequestTypes = [
+            "Inclusión Caja de Compensación", "Verificación Cuota Monetaria", "Inclusión Beneficiario EPS", "Otro"
+        ];
+
+        // AQUI CAMBIAMOS navigate POR cambiarVista !!
+        const searchableData = [
+            { title: "Califica nuestro servicio", type: "Módulo", action: () => cambiarVista('nps'), icon: "" },
+            { title: "Trámites y Recursos", type: "Módulo", action: () => cambiarVista('procedures'), icon: "" },
+            ...procedures.map(p => ({ title: p.title, type: "Tutorial", action: () => { cambiarVista('procedures'); showSubProcedure('videos'); }, icon: "" })),
+            ...solicitudesDB.map(s => ({ title: s.title, type: "Solicitud", action: () => { cambiarVista('procedures'); showSubProcedure('solicitudes'); selectSolicitudDetail(s.id); }, icon: s.icon })),
+            ...members.map(m => ({ title: m.name, type: "Colaborador", action: () => { cambiarVista('nps'); setTimeout(() => npsGoToStep1(), 500); }, icon: "" }))
+        ];
+
+        var npsData = { cedula: '', member: '', request: '', score: null, otherDetail: '' };
+        var iFlow = { stepIndex: 0, beneficiaries: [], details: {}, activeType: '' };
+        const stepsOrder = ['Cónyuge', 'Hijos'];
+
+        function updateGreeting() {
+            const now = new Date();
+            const hour = now.getHours();
+            const label = document.getElementById('greeting-label');
+            const main = document.getElementById('greeting-main');
+            const options = { weekday: 'long', day: 'numeric', month: 'long' };
+            const dateStr = now.toLocaleDateString('es-ES', options);
+            let greet = "Buenas noches";
+            if(hour >= 6 && hour < 12) greet = "Buenos días";
+            if(hour >= 12 && hour < 18) greet = "Buenas tardes";
+            label.innerText = `Hoy es ${dateStr}`;
+            main.innerHTML = `¡${greet}!<br><span style="font-size: 2.8rem; display: block; margin-top: 0.75rem; font-weight: 800;">Bienvenidos a <span class="shine-text">GH Nómina</span></span>`;
+        }
+
+        // --- ESTA ES LA FUNCIÓN REPARADA ---
+        function cambiarVista(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById('view-' + viewId);
+            if (target) target.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if(viewId === 'nps') resetNps();
+            if(viewId === 'procedures') backToProceduresMenu();
+            if(viewId === 'dashboard') updateGreeting();
+        }
+        // -----------------------------------
+
+        function handleSearch(e) { /* Lógica de barras... */ }
+        function executeSearchAction(title) { /* ... */ }
+
+        function checkNpsCedula() {
+            const c1 = document.getElementById('nps-id-main');
+            const c2 = document.getElementById('nps-id-confirm');
+            const btn = document.getElementById('nps-btn-0');
+            const valCheck = document.getElementById('val-check');
+            if (c1.value && c1.value === c2.value) {
+                c2.classList.add('valid'); btn.disabled = false;
+                if(valCheck) valCheck.style.display = 'flex';
+            } else {
+                c2.classList.remove('valid'); btn.disabled = true;
+                if(valCheck) valCheck.style.display = 'none';
+            }
+        }
+
+        function npsGoToStep1() {
+            npsData.cedula = document.getElementById('nps-id-main').value;
+            document.getElementById('nps-step-0').style.display = 'none';
+            document.getElementById('nps-step-1').style.display = 'block';
+            renderNpsGallery();
+        }
+
+        function renderNpsGallery() {
+            const container = document.getElementById('nps-gallery');
+            container.innerHTML = members.map(m => `
+                <div class="member-card" id="nps-m-${m.initial}" onclick="npsSelectMember('${m.name}', '${m.initial}')">
+                    <div class="member-avatar"><img src="${m.photo}" onerror="this.style.display='none';"></div>
+                    <div style="font-weight:700;">${m.name}</div>
+                </div>`).join('');
+        }
+
+        function npsSelectMember(name, initial) {
+            npsData.member = name;
+            document.getElementById('nps-step-2').style.display = 'block';
+            renderNpsRequestGrid();
+        }
+
+        function renderNpsRequestGrid() {
+            const container = document.getElementById('nps-request-grid');
+            let html = npsRequestTypes.map(type => `<div class="option-pill" onclick="npsSelectRequest(event, '${type}')">${type}</div>`).join('');
+            html += `<div class="input-group" id="nps-other-request-container" style="display: none; margin-top: 1rem; width: 100%; grid-column: 1 / -1;">
+                        <input type="text" id="nps-other-request" class="input-premium" placeholder="Especifique otro trámite" style="width: 100%; margin-bottom: 0.5rem;">
+                        <button class="btn-primary" onclick="npsConfirmOtherRequest()">ACEPTAR</button>
+                     </div>`;
+            container.innerHTML = html;
+        }
+
+        function npsSelectRequest(event, type) { 
+            const pills = document.querySelectorAll('#nps-request-grid .option-pill');
+            pills.forEach(p => p.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+            
+            if (type === 'Otro') {
+                document.getElementById('nps-other-request-container').style.display = 'block';
+                npsData.request = type;
+            } else {
+                document.getElementById('nps-other-request-container').style.display = 'none';
+                npsData.request = type; 
+                npsData.otherDetail = '';
+                setTimeout(() => npsGoToStep3(), 300);
+            }
+        }
+        
+        function npsConfirmOtherRequest() {
+            const otherVal = document.getElementById('nps-other-request').value.trim();
+            if(!otherVal) {
+                alert("Por favor especifique el trámite extra");
+                return;
+            }
+            npsData.otherDetail = otherVal;
+            npsGoToStep3();
+        }
+
+        function npsGoToStep3() {
+            document.getElementById('nps-step-3').style.display = 'block';
+            renderNpsScale();
+        }
+
+        function renderNpsScale() {
+            const container = document.getElementById('nps-scale');
+            container.innerHTML = Array.from({length: 10}, (_, i) => i + 1).map(i => `
+                <div class="nps-btn" onclick="npsSelectScore(${i})">${i}</div>
+            `).join('');
+        }
+
+        function npsSelectScore(val) {
+            npsData.score = val;
+            document.getElementById('nps-step-4').style.display = 'block';
+        }
+
+        function submitNpsFinal() {
+            const commentVal = document.getElementById('nps-feedback') ? document.getElementById('nps-feedback').value.trim() : "";
+            const payload = {
+                cedula: npsData.cedula,
+                member: npsData.member,
+                request: npsData.request,
+                otherDetail: npsData.otherDetail,
+                score: npsData.score,
+                comment: commentVal
+            };
+            
+            const btn = document.getElementById('nps-submit');
+            const loader = document.getElementById('nps-loader');
+            if(btn) btn.disabled = true;
+            if(loader) loader.style.display = 'inline-block';
+
+            // Código de Google Apps Script:
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler((response) => {
+                        document.getElementById('nps-form-container').style.display = 'none';
+                        document.getElementById('nps-success-view').style.display = 'block';
+                        if(btn) btn.disabled = false;
+                        if(loader) loader.style.display = 'none';
+                    })
+                    .withFailureHandler((error) => {
+                        console.error("Error AppScript:", error);
+                        alert("Hubo un error al enviar el reporte, por favor intente nuevamente.\nDetalle: " + error.message);
+                        if(btn) btn.disabled = false;
+                        if(loader) loader.style.display = 'none';
+                    })
+                    .saveNpsResponse(payload);
+            } else {
+                console.log("Mock Submission", payload);
+                setTimeout(() => {
+                    document.getElementById('nps-form-container').style.display = 'none';
+                    document.getElementById('nps-success-view').style.display = 'block';
+                    if(btn) btn.disabled = false;
+                    if(loader) loader.style.display = 'none';
+                }, 1000);
+            }
+        }
+
+        function resetNps() {
+            npsData = { cedula: '', member: '', request: '', score: null, otherDetail: '' };
+            ['nps-id-main', 'nps-id-confirm', 'nps-feedback'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+            document.getElementById('nps-success-view').style.display = 'none';
+            document.getElementById('nps-form-container').style.display = 'block';
+            document.getElementById('nps-step-0').style.display = 'flex';
+            ['nps-step-1', 'nps-step-2', 'nps-step-3', 'nps-step-4'].forEach(id => document.getElementById(id).style.display = 'none');
+        }
+
+        function showSubProcedure(type) {
+            document.getElementById('procedures-menu-container').style.display = 'none';
+            const container = document.getElementById('procedures-' + type + '-container');
+            if(container) container.style.display = 'block';
+            if(type === 'videos') renderProcedures();
+        }
+
+        function backToProceduresMenu() {
+            document.getElementById('procedures-menu-container').style.display = 'block';
+            ['procedures-videos-container', 'procedures-solicitudes-container'].forEach(id => document.getElementById(id).style.display = 'none');
+        }
+
+        function renderProcedures() {
+            const container = document.getElementById('proceduresGrid');
+            if(container) container.innerHTML = procedures.map(p => `<a href="${p.link}" target="_blank" class="proc-card"><div class="proc-card-icon">${p.icon}</div><div><h4>${p.title}</h4></div></a>`).join('');
+        }
+
+        function selectSolicitudDetail(id) { 
+            const panel = document.getElementById('solicitudDetalle');
+            panel.innerHTML = `<h3>${id}</h3><button onclick="nextFlowStep()">Inciar</button>`;
+        }
+
+        function toggleBSelectionSelect(b) {}
+        function nextFlowStep() { renderFlowQuestion(stepsOrder[0]); }
+        function renderFlowQuestion(stage) {
+            const panel = document.getElementById('solicitudDetalle');
+            panel.innerHTML = `<h4>Opciones para ${stage}</h4><button onclick="renderFlowResult()">Continuar</button>`;
+        }
+        function renderFlowResult() { document.getElementById('solicitudDetalle').innerHTML = "<h4>Documentos Requeridos</h4><p>Entregar en nómina.</p>"; }
+
+        document.addEventListener('DOMContentLoaded', () => { updateGreeting(); renderProcedures(); });
+    </script>
+</body>
+</html>
